@@ -10,6 +10,22 @@
     "Developer Tools"
   ],
   "license": "MIT",
+  "preferences": [
+    {
+      "name": "GC_CONTROL_KEY",
+      "required": false,
+      "title": "GrandCentral Control Account Key",
+      "description": "Your own key, made on the GrandCentral server: php artisan control-account:key you@studio98.com",
+      "type": "password"
+    },
+    {
+      "name": "RAVE_CONTROL_KEY",
+      "required": false,
+      "title": "RaveRetailer Control Account Key",
+      "description": "Your own key, made on the Rave admin server: php artisan staff-login:key you@studio98.com",
+      "type": "password"
+    }
+  ],
   "commands": [
     {
       "name": "rave",

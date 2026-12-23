@@ -2,6 +2,7 @@ import { Action, ActionPanel, Detail, List, LocalStorage, useNavigation } from "
 import { useFetch, useLocalStorage } from "@raycast/utils";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import R from "lodash";
+import { CONTROL_URL, controlHeaders, listFailed } from "./control";
 
 interface GCTenantData {
   items: {
@@ -38,12 +39,12 @@ interface TenantSelectionProps {
 }
 
 function TenantSelection(props: TenantSelectionProps) {
-  const { isLoading, data } = useFetch<GCTenantData>("https://app.grandcentr.al/api/alfred");
+  const { isLoading, data } = useFetch<GCTenantData>(CONTROL_URL.gc, { headers: controlHeaders("gc"), onError: listFailed });
 
   const items = useMemo(() => {
     if (!data) return [];
     return R.sortBy(data.items, ["title"]);
-  }, []);
+  }, [data]);
 
   return (
     <List.Dropdown isLoading={isLoading} tooltip="Select Tenant" storeValue={true} onChange={props.onSelect}>

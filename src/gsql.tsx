@@ -12,6 +12,7 @@ import { useFetch, useLocalStorage } from "@raycast/utils";
 import { useEffect, useMemo, useState } from "react";
 import R from "lodash";
 import { exec } from "node:child_process";
+import { CONTROL_URL, controlHeaders, listFailed } from "./control";
 
 interface RaveRetailerData {
   items: {
@@ -180,10 +181,14 @@ function DatabaseSelection(props: { GCLOUD_PATH: string; project: string; instan
   const { GCLOUD_PATH, instance, project } = props;
   const { push } = useNavigation();
   const [search, setSearch] = useState<string>("");
-  const { data: gcData } = useFetch<RaveRetailerData>("https://app.grandcentr.al/api/alfred", {
+  const { data: gcData } = useFetch<RaveRetailerData>(CONTROL_URL.gc, {
+    headers: controlHeaders("gc"),
+    onError: listFailed,
     keepPreviousData: true,
   });
-  const { data: raveData } = useFetch<RaveRetailerData>("https://admin.raveretailer.com/alfred", {
+  const { data: raveData } = useFetch<RaveRetailerData>(CONTROL_URL.rave, {
+    headers: controlHeaders("rave"),
+    onError: listFailed,
     keepPreviousData: true,
   });
   const { data: aiData } = useFetch<RaveRetailerData>("https://api.studio98.ai/api/admin/raycast", {

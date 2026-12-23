@@ -1,7 +1,8 @@
-import { Action, ActionPanel, List } from "@raycast/api";
+import { Action, ActionPanel, Icon, List } from "@raycast/api";
 import { useFetch } from "@raycast/utils";
 import { Fragment, useMemo, useState } from "react";
 import R from 'lodash';
+import { CONTROL_URL, controlHeaders, listFailed, openControlLink } from "./control";
 
 interface RaveRetailerData {
   items: { 
@@ -27,13 +28,13 @@ interface RaveRetailerData {
     uid: string; }[]
 }
 export default function Command() {
-  const {isLoading, data} = useFetch<RaveRetailerData>("https://admin.raveretailer.com/alfred");
+  const {isLoading, data} = useFetch<RaveRetailerData>(CONTROL_URL.rave, { headers: controlHeaders("rave"), onError: listFailed });
   const [search, setSearch] = useState<string>("");
 
   const items = useMemo(() => {
     if(!data) return [];
     return R.sortBy(data.items, ['title']);
-  }, [])
+  }, [data])
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => item.title.toLowerCase().includes(search.toLowerCase()) || item.uid.toString().toLowerCase().includes(search.toLowerCase()));
@@ -73,13 +74,13 @@ export default function Command() {
     }
       actions={
       <ActionPanel>
-        <Action.OpenInBrowser url={item.arg} />
+        <Action title="Control Account" icon={Icon.Key} onAction={() => openControlLink("rave", `control/${item.uid}`, item.title)} />
         <Action.OpenInBrowser url={item.mods.cmd.arg} title={`Open ${item.mods.cmd.arg}`} />
         <Action.CopyToClipboard content={item.uid} title="Copy Tenant Id" shortcut={{modifiers: ['cmd', 'shift'], key: 'c'}} />
         <Action.OpenInBrowser url={item.mods.shift.arg} title={`Open ${item.mods.shift.arg}`} shortcut={{modifiers: ['shift'], key: 'return'}} />
-        <Action.OpenInBrowser url={item.mods.alt.arg} title={`Open Stage 1 - Backend`} shortcut={{modifiers: ['cmd'], key: '1'}} />
-        <Action.OpenInBrowser url={item.mods.alt.arg.replace('stage1', 'stage2')} title={`Open Stage 2 - Backend`} shortcut={{modifiers: ['cmd'], key: '2'}} />
-        <Action.OpenInBrowser url={item.mods.alt.arg.replace('stage1', 'stage3')} title={`Open Stage 3 - Backend`} shortcut={{modifiers: ['cmd'], key: '3'}} />
+        <Action title="Control Stage 1 - Backend" icon={Icon.Key} shortcut={{modifiers: ['cmd'], key: '1'}} onAction={() => openControlLink("rave", `control/${item.uid}/1`, `${item.title} (stage 1)`)} />
+        <Action title="Control Stage 2 - Backend" icon={Icon.Key} shortcut={{modifiers: ['cmd'], key: '2'}} onAction={() => openControlLink("rave", `control/${item.uid}/2`, `${item.title} (stage 2)`)} />
+        <Action title="Control Stage 3 - Backend" icon={Icon.Key} shortcut={{modifiers: ['cmd'], key: '3'}} onAction={() => openControlLink("rave", `control/${item.uid}/3`, `${item.title} (stage 3)`)} />
 
         <Action.OpenInBrowser url={item.stageFrontend} title={`Open Stage 1 - Frontend`} shortcut={{modifiers: ['cmd', 'opt'], key: '1'}} />
         <Action.OpenInBrowser url={item.stageFrontend.replace('raveretailer.dev', 'v2.raveretailer.dev')} title={`Open Stage 2 - Frontend`} shortcut={{modifiers: ['cmd', 'opt'], key: '2'}} />
