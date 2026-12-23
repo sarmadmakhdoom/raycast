@@ -527,7 +527,6 @@
           "required": false,
           "defaultValue": false
         },
-
         {
           "name": "PROJECT_AI_ADMIN_PATH",
           "required": false,
@@ -544,7 +543,6 @@
           "required": false,
           "defaultValue": false
         },
-
         {
           "name": "PROJECT_AI_APP_PATH",
           "required": false,
@@ -557,7 +555,7 @@
     }
   ],
   "dependencies": {
-    "@raycast/api": "^1.85.1",
+    "@raycast/api": "^1.104.19",
     "@raycast/utils": "^1.17.0",
     "fs": "^0.0.1-security",
     "lodash": "^4.17.21",

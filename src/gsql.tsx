@@ -248,7 +248,7 @@ function DatabaseSelection(props: { GCLOUD_PATH: string; project: string; instan
           icon={{ source: "database.svg" }}
           title={item.name}
           subtitle={item.title}
-          keywords={item.title ? [item.title] : []}
+          keywords={[item.title || 'None', item.name]}
           actions={
             <ActionPanel>
               <Action

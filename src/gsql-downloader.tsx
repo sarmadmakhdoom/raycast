@@ -3,7 +3,12 @@ import { spawn } from "child_process";
 
 const execPromiseIncremental = (command: string, params: string[]) =>
   new Promise<string>((resolve) => {
-    const instance = spawn(command, params);
+    const instance = spawn(command, params, {
+      env: {
+        ...process.env,
+        CLOUDSDK_PYTHON: "/opt/homebrew/bin/python3.12",
+      },
+    });
     instance.stdout.on("data", (data) => {
       showToast({
         style: Toast.Style.Animated,
