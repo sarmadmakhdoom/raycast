@@ -1,4 +1,4 @@
-import { Action, ActionPanel, Icon, List } from "@raycast/api";
+import { Action, ActionPanel, Form, Icon, List } from "@raycast/api";
 import { useFetch } from "@raycast/utils";
 import { Fragment, useMemo, useState } from "react";
 import R from 'lodash';
@@ -27,6 +27,34 @@ interface RaveRetailerData {
     }
     uid: string; }[]
 }
+/** Opens the store's website as one of its customers, for the few who may. The email is typed: a store can have thousands. */
+function LogInAsCustomer(props: { uid: string; store: string; hasStage: boolean }) {
+  const [emailError, setEmailError] = useState<string | undefined>();
+
+  return <Form navigationTitle={`Log in as a customer of ${props.store}`}
+    actions={
+      <ActionPanel>
+        <Action.SubmitForm title="Log in as Customer" icon={Icon.Key} onSubmit={(values: { email: string; site: string }) => {
+          const email = values.email.trim();
+          if (!/^\S+@\S+\.\S+$/.test(email)) {
+            setEmailError("Enter the customer's email address");
+            return;
+          }
+          openControlLink("rave", `customer/${props.uid}${values.site}?email=${encodeURIComponent(email)}`, `${props.store} as ${email}`);
+        }} />
+      </ActionPanel>
+    }>
+    <Form.TextField id="email" title="Customer Email" placeholder="customer@example.com" autoFocus error={emailError} onChange={() => setEmailError(undefined)} />
+    <Form.Dropdown id="site" title="Website" defaultValue="">
+      <Form.Dropdown.Item value="" title="Live website" />
+      {props.hasStage && <Form.Dropdown.Item value="/1" title="Stage 1" />}
+      {props.hasStage && <Form.Dropdown.Item value="/2" title="Stage 2" />}
+      {props.hasStage && <Form.Dropdown.Item value="/3" title="Stage 3" />}
+    </Form.Dropdown>
+    <Form.Description text="Opens the store's website logged in as this customer, for two hours. The website shows who opened it." />
+  </Form>;
+}
+
 export default function Command() {
   const {isLoading, data} = useFetch<RaveRetailerData>(CONTROL_URL.rave, { headers: controlHeaders("rave"), onError: listFailed });
   const [search, setSearch] = useState<string>("");
@@ -75,6 +103,7 @@ export default function Command() {
       actions={
       <ActionPanel>
         <Action title="Control Account" icon={Icon.Key} onAction={() => openControlLink("rave", `control/${item.uid}`, item.title)} />
+        <Action.Push title="Log in as Customer…" icon={Icon.Person} shortcut={{modifiers: ['cmd'], key: 'u'}} target={<LogInAsCustomer uid={item.uid} store={item.title} hasStage={item.hasStage} />} />
         <Action.OpenInBrowser url={item.mods.cmd.arg} title={`Open ${item.mods.cmd.arg}`} />
         <Action.CopyToClipboard content={item.uid} title="Copy Tenant Id" shortcut={{modifiers: ['cmd', 'shift'], key: 'c'}} />
         <Action.OpenInBrowser url={item.mods.shift.arg} title={`Open ${item.mods.shift.arg}`} shortcut={{modifiers: ['shift'], key: 'return'}} />
