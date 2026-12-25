@@ -2,16 +2,16 @@ import { Action, ActionPanel, Color, Icon, List } from "@raycast/api";
 import { useFetch } from "@raycast/utils";
 import { useMemo, useState } from "react";
 import R from 'lodash';
+import { CONTROL_URL, controlHeaders, listFailed, openControlLink } from "./control";
 
 interface RaveRetailerData {
   items: { 
     title: string;
     subtitle: string;
-    arg: string;
     uid: string; }[]
 }
 export default function Command() {
-  const {isLoading, data} = useFetch<RaveRetailerData>("https://api.studio98.ai/api/admin/raycast");
+  const {isLoading, data} = useFetch<RaveRetailerData>(CONTROL_URL.ai, { headers: controlHeaders("ai"), onError: listFailed });
   const [search, setSearch] = useState<string>("");
 
   const items = useMemo(() => {
@@ -28,7 +28,7 @@ export default function Command() {
     accessories={item.uid ? [{text: {value: item.uid.toString(), color: Color.SecondaryText}, icon: Icon.CopyClipboard}] : []}
      actions={
       <ActionPanel>
-        <Action.OpenInBrowser url={item.arg + '#email=sarmad%40studio98.com'} />
+        <Action title="Control Account" icon={Icon.Key} onAction={() => openControlLink("ai", `control-account/${item.uid}`, item.title)} />
         {item.uid && <Action.CopyToClipboard content={item.uid} title="Copy Tenant Id" shortcut={{modifiers: ['cmd', 'shift'], key: 'c'}} />}
         
       </ActionPanel>

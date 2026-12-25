@@ -191,7 +191,9 @@ function DatabaseSelection(props: { GCLOUD_PATH: string; project: string; instan
     onError: listFailed,
     keepPreviousData: true,
   });
-  const { data: aiData } = useFetch<RaveRetailerData>("https://api.studio98.ai/api/admin/raycast", {
+  const { data: aiData } = useFetch<RaveRetailerData>(CONTROL_URL.ai, {
+    headers: controlHeaders("ai"),
+    onError: listFailed,
     keepPreviousData: true,
   });
 

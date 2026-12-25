@@ -24,6 +24,13 @@
       "title": "RaveRetailer Control Account Key",
       "description": "Your own key, made on the Rave admin server: php artisan staff-login:key you@studio98.com",
       "type": "password"
+    },
+    {
+      "name": "AI_CONTROL_KEY",
+      "required": false,
+      "title": "AI 98 Control Account Key",
+      "description": "Your own key, made on the AI 98 server: php artisan control-account:key you@studio98.com",
+      "type": "password"
     }
   ],
   "commands": [
